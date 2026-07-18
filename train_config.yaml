@@ -1,0 +1,58 @@
+project:
+  name: gemma3_270m_svg_logo_lora
+  seed: 42
+model:
+  provider: modelscope_or_local
+  model_id: google/gemma-3-270m-it
+  local_path: ./gemma3-270m
+framework:
+  name: transformers_peft
+  training_type: lora_sft
+  reward_directly_backpropagated: false
+data:
+  train_path: ./train.jsonl
+  valid_path: ./valid.jsonl
+  train_samples: 219
+  valid_samples: 17
+  train_kept: 219
+  skipped_too_long: 0
+  assistant_only_loss: true
+  max_length: 4096
+  truncation_policy: skip_incomplete_target
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+training:
+  epochs: 4
+  learning_rate: 0.0001
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  precision: bfloat16
+  best_epoch: 4
+  best_validation_loss: 0.7522243121091057
+generation:
+  temperature: 0.0
+  do_sample: false
+  max_new_tokens: 2048
+  repetition_penalty: 1.0
+selection:
+  primary_metric: validation_proxy_reward
+  secondary_metrics:
+  - valid_xml_rate
+  - closing_svg_rate
+  - visible_drawing_rate
+  - validation_loss
+  note: 最终 adapter 先按 val_loss 保存，评测后再按 reward 确认

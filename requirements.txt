@@ -1,0 +1,12 @@
+torch
+transformers>=4.51.0
+peft>=0.14.0
+accelerate
+safetensors
+pyyaml
+tqdm
+lxml
+pytest
+modelscope
+sentencepiece
+protobuf
